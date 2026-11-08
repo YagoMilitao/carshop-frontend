@@ -36,3 +36,6 @@ coverage
 *.njsproj
 *.sln
 *.sw?
+
+# Local, temporary task specs/plans (spec-writer/plan-writer). Never committed.
+specs/

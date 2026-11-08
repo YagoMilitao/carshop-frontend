@@ -170,7 +170,10 @@ distinctive page composition.
    relevant task context, including Description, DoD, Technical Notes,
    Stack, Sprint, Priority, Component, and Status.
 
-3. `spec-writer` produces the task specification and classifies its size:
+3. `spec-writer` produces the local spec `specs/CARSHOP-XX/spec.md` before
+   any plan, with everything the following agents need, including numbered
+   acceptance criteria. All following agents read from it. `specs/` is
+   local, temporary, and gitignored. It also classifies the task's size:
 
    - **TRIVIAL** — targeted change; no persisted plan.
    - **SMALL** — limited scope; plan optional.
@@ -201,8 +204,14 @@ distinctive page composition.
    - `docs/design/` when UI is involved;
    - real API contracts when backend communication is involved.
 
-8. `tester` validates the applicable DoD using the officially configured
-   testing stack.
+   Implementation is test-driven (red → green → refactor) against the
+   spec's acceptance criteria. The implementation session ends after the
+   `developer` handoff; it never invokes the `tester`.
+
+8. `tester` runs in a separate, fresh session started by the user, reading
+   only the local spec, the code, and the diff, to avoid false positives
+   from shared context. It validates the applicable DoD using the
+   officially configured testing stack.
 
    New or changed code should reach at least 80% coverage when coverage is
    applicable to the task.

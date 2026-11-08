@@ -19,6 +19,9 @@ You only write the task's `plan.md` (e.g.,
 
 Rules:
 
+- Read the context from `specs/CARSHOP-XX/spec.md` — don't re-query Notion.
+  Map each implementation step to the acceptance criteria (`AC-n`) it
+  covers, in TDD order.
 - The plan faithfully reflects the `architect`'s decisions (structure,
   routing, Server vs Client Components) and the spec's DoD — don't
   introduce new architectural decisions on your own.

@@ -850,15 +850,23 @@ Avoid comments that simply repeat the code.
 
 ---
 
-# Tests During Implementation
+# Test-Driven Implementation
 
-Implement or update tests required by the task and current project rules.
+Implement test-first, following the TDD section of `docs/rules/testing.md`:
+
+1. pick the next acceptance criterion (`AC-n`) from `specs/CARSHOP-XX/spec.md`;
+2. write a test for it and run it to see it fail for the expected reason;
+3. write the minimum production code to make it pass;
+4. refactor with the suite green;
+5. repeat until every criterion is covered.
+
+When a criterion can't reasonably be tested first (e.g., purely visual styling), say so explicitly in the handoff.
 
 Do not manipulate implementation solely to make tests easier.
 
 Do not remove valid assertions to make a failing test pass.
 
-The dedicated `tester` remains responsible for validating the DoD after implementation.
+The dedicated `tester` remains responsible for validating the DoD after implementation, in a separate session. Do not invoke the `tester` from the implementation session.
 
 ---
 
@@ -873,7 +881,10 @@ Before handing implementation to `tester`, verify:
 - architecture decisions were followed;
 - API contracts were not invented;
 - UI follows the approved Design System when applicable;
-- no unrelated files were modified accidentally.
+- no unrelated files were modified accidentally;
+- every acceptance criterion in the spec is covered by a passing test or explicitly listed as not testable first.
+
+End the handoff by telling the user to open a new session and run the `tester` for `CARSHOP-XX`.
 
 ---
 
