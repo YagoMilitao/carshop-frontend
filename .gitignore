@@ -37,5 +37,6 @@ coverage
 *.sln
 *.sw?
 
-# Local, temporary task specs/plans (spec-writer/plan-writer). Never committed.
+# Local task artifacts (spec/plan/reports/timeline) handed off between chats.
+# Never committed; kept until archived in Obsidian (docs/agents/workflow.md).
 specs/
