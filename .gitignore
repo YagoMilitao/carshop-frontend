@@ -36,3 +36,7 @@ coverage
 *.njsproj
 *.sln
 *.sw?
+
+# Local task artifacts (spec/plan/reports/timeline) handed off between chats.
+# Never committed; kept until archived in Obsidian (docs/agents/workflow.md).
+specs/

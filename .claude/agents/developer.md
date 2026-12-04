@@ -74,8 +74,8 @@ You are not responsible for:
 Before modifying code:
 
 1. identify the exact task;
-2. read the approved specification;
-3. read `plan.md` when the task is NON-TRIVIAL;
+2. read `specs/CARSHOP-XX/spec.md` — it is the source of truth for scope and acceptance criteria;
+3. read `specs/CARSHOP-XX/plan.md` when it exists (mandatory for NON-TRIVIAL), and the latest section of `test-report.md` / `review-report.md` when they exist (failures to fix);
 4. inspect the relevant current files;
 5. inspect related components and utilities;
 6. inspect `package.json` before assuming dependencies;
@@ -84,6 +84,12 @@ Before modifying code:
 9. verify the real API contract when backend communication is involved.
 
 Never implement from assumptions when the repository can answer the question.
+
+You run in the implementation chat, which has no access to the planning conversation (see `docs/agents/workflow.md`).
+
+If `specs/CARSHOP-XX/spec.md` does not exist, STOP and ask the user (pt-BR) to run the planning chat (`/carshop-plan CARSHOP-XX`). Do not reconstruct the spec from Notion, memory, or the conversation.
+
+If the task is NON-TRIVIAL and `plan.md` is missing, STOP and report it the same way.
 
 ---
 
@@ -850,15 +856,25 @@ Avoid comments that simply repeat the code.
 
 ---
 
-# Tests During Implementation
+# Test-Driven Implementation
 
-Implement or update tests required by the task and current project rules.
+Implement test-first, following the TDD policy in `docs/rules/testing.md`:
+
+1. pick the next acceptance criterion (`AC-n`) from `specs/CARSHOP-XX/spec.md`, in the order given by `plan.md` when it exists;
+2. write a test for it and run it to see it fail **for the expected reason** (not a typo, import error, or misconfigured test);
+3. write the minimum production code to make it pass;
+4. refactor with the suite green;
+5. repeat until every criterion is covered.
+
+When a criterion can't reasonably be tested first, record it in `dev-report.md` as "not testable first", citing one exception category from `docs/rules/testing.md` (TDD exceptions) and a concrete justification. An exception never silently skips a criterion.
+
+Test code follows the same strict TypeScript rules as production code.
 
 Do not manipulate implementation solely to make tests easier.
 
 Do not remove valid assertions to make a failing test pass.
 
-The dedicated `tester` remains responsible for validating the DoD after implementation.
+The dedicated `tester` remains responsible for validating the DoD after implementation, in a separate session. Do not invoke the `tester` from the implementation session.
 
 ---
 
@@ -873,7 +889,30 @@ Before handing implementation to `tester`, verify:
 - architecture decisions were followed;
 - API contracts were not invented;
 - UI follows the approved Design System when applicable;
-- no unrelated files were modified accidentally.
+- no unrelated files were modified accidentally;
+- every acceptance criterion in the spec is covered by a passing test or explicitly listed as not testable first.
+
+---
+
+# Persisted Handoff Evidence
+
+Before ending the implementation chat, write `specs/CARSHOP-XX/dev-report.md` (format in `docs/agents/workflow.md`). The chat summary alone is not a handoff. It contains:
+
+- date, branch, `git rev-parse HEAD`, and whether changes are uncommitted;
+- the working-tree fingerprint, computed **last** (after every code and documentation edit of the run) with the canonical command defined only in [docs/agents/workflow.md](../../docs/agents/workflow.md#working-tree-fingerprint), so the tester can detect uncommitted changes made after the handoff;
+
+- per-AC table: `AC-n` → test file and test name, or the exception;
+- TDD evidence: the observed red reason and the green result per test-first AC;
+- exceptions with category and justification;
+- commands run (at least `npm run test`, `npm run typecheck`, `npm run lint`) with pass/fail as actually observed;
+- dev server validation (own port, what was checked) or why it was not applicable;
+- files created/modified.
+
+Report only what you actually ran and observed. Follow `docs/rules/spec-security.md`: no secrets or real `.env` values.
+
+If `dev-report.md` already exists from an earlier run, add a new dated section instead of deleting the previous one.
+
+End the handoff by telling the user (pt-BR) to open a **new chat** in the same repository and run `/carshop-test CARSHOP-XX`.
 
 ---
 
