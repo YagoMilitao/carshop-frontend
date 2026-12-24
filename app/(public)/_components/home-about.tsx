@@ -31,6 +31,9 @@ export const HOME_ABOUT_CONTENT = {
   ],
 } as const satisfies HomeAboutContent
 
+/** Email público de contato (requisito de CARSHOP-173). Não é segredo nem varia por ambiente. */
+export const HOME_ABOUT_EMAIL = "valeriansantos@live.com"
+
 type HomeAboutProps = {
   image: HomeWork | null
   /** Permite testar variações (ex.: diferenciais com descrição). */
@@ -75,6 +78,12 @@ export function HomeAbout({
             {content.heading}
           </h2>
           <p className="text-body-lg text-secondary-foreground">{content.narrative}</p>
+          <a
+            href={`mailto:${HOME_ABOUT_EMAIL}`}
+            className="inline-flex min-h-11 w-fit items-center break-words rounded-lg text-nav text-foreground underline underline-offset-4 outline-hidden hover:text-primary focus-visible:ring-3 focus-visible:ring-focus-ring"
+          >
+            {HOME_ABOUT_EMAIL}
+          </a>
         </div>
 
         {image && (
