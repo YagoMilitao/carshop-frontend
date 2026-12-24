@@ -538,7 +538,7 @@ describe('HomePage (public)', () => {
       const links = within(about)
         .getAllByRole('link')
         .map((link) => link.getAttribute('href'))
-      expect(links).toEqual(['/portfolio/work-5'])
+      expect(links).toEqual(['mailto:valeriansantos@live.com', '/portfolio/work-5'])
       expect(getWorksMock).toHaveBeenCalledTimes(1)
     })
 
@@ -555,6 +555,11 @@ describe('HomePage (public)', () => {
       )
       expect(about.querySelector('img')).toBeNull()
       expect(about.querySelector('figure')).toBeNull()
+      // CARSHOP-173: o contato por e-mail não depende de GET /works.
+      const mailtos = about.querySelectorAll('a[href^="mailto:"]')
+      expect(mailtos).toHaveLength(1)
+      expect(mailtos[0]).toHaveAttribute('href', 'mailto:valeriansantos@live.com')
+      expect(mailtos[0].closest('section#about')).toBe(about)
       expect(getWorksMock).toHaveBeenCalledTimes(1)
     })
   })
@@ -749,7 +754,11 @@ describe('HomePage (public)', () => {
       expect(container.querySelector('#quote')).toBeNull()
       expect(container.querySelector('a[href*="#quote"]')).toBeNull()
       expect(container.querySelector('a[href^="tel:"]')).toBeNull()
-      expect(container.querySelector('a[href^="mailto:"]')).toBeNull()
+      // CARSHOP-173: único mailto da Home, dentro de #about.
+      const mailtos = container.querySelectorAll('a[href^="mailto:"]')
+      expect(mailtos).toHaveLength(1)
+      expect(mailtos[0]).toHaveAttribute('href', 'mailto:valeriansantos@live.com')
+      expect(mailtos[0].closest('section#about')).not.toBeNull()
       expect(container.querySelector('form')).toBeNull()
       expect(container.textContent ?? '').not.toMatch(/coming soon/i)
 
