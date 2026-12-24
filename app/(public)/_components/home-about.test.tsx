@@ -39,6 +39,12 @@ function getSection(container: HTMLElement): HTMLElement {
 }
 
 describe('HomeAbout', () => {
+  it('section#about é focável programaticamente (tabIndex=-1) para a navegação por âncoras (CARSHOP-174)', () => {
+    const { container } = render(<HomeAbout image={null} />)
+
+    expect(container.querySelector('section#about')).toHaveAttribute('tabindex', '-1')
+  })
+
   it('renderiza section#about associada ao heading via aria-labelledby', () => {
     const { container } = render(<HomeAbout image={null} />)
     const section = getSection(container)
