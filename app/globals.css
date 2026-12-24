@@ -238,8 +238,6 @@
   }
   html {
     @apply font-sans;
-  }
-  html {
     scroll-padding-top: 4rem;
   }
   @media (prefers-reduced-motion: no-preference) {
