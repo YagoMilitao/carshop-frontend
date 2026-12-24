@@ -55,8 +55,9 @@ export function HomeAbout({
     <PageSection
       spacing="standard"
       id={HOME_SECTION_IDS.about}
+      tabIndex={-1}
       aria-labelledby="home-about-heading"
-      className="border-t border-border"
+      className="border-t border-border outline-hidden"
     >
       <div
         className={cn(

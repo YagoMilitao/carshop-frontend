@@ -34,8 +34,9 @@ export function HomeServices({ categories }: Readonly<HomeServicesProps>) {
     <PageSection
       spacing="standard"
       id={HOME_SECTION_IDS.services}
+      tabIndex={-1}
       aria-labelledby="services-heading"
-      className="border-t border-border"
+      className="border-t border-border outline-hidden"
     >
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-8 lg:gap-y-6">
         <h2
