@@ -1,10 +1,10 @@
 "use client"
 
 import { useState } from "react"
-import Link from "next/link"
 import { LuMenu, LuX } from "react-icons/lu"
 import { cn } from "@/lib/utils"
 import { navLinks } from "./nav-links"
+import { SectionAnchorLink } from "./section-anchor-link"
 import { Button } from "@/components/ui/button"
 import { ContactAnchorLink } from "@/components/contact/contact-anchor-link"
 
@@ -37,13 +37,13 @@ export function MobileNav() {
           <ul className="flex flex-col gap-1 p-4">
             {navLinks.map((link) => (
               <li key={link.href}>
-                <Link
-                  href={link.href}
+                <SectionAnchorLink
+                  sectionId={link.sectionId}
                   onClick={() => setIsOpen(false)}
                   className="block rounded-lg px-3 py-3 text-sm font-medium text-foreground outline-hidden hover:bg-muted focus-visible:ring-3 focus-visible:ring-focus-ring"
                 >
                   {link.label}
-                </Link>
+                </SectionAnchorLink>
               </li>
             ))}
           </ul>
