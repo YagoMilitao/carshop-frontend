@@ -97,3 +97,39 @@ describe("next.config.mjs — redirects (CARSHOP-23)", () => {
     expect(trabalhosRedirects).toHaveLength(1);
   });
 });
+
+describe("next.config.mjs — rotas institucionais descontinuadas (CARSHOP-164)", () => {
+  it.each([
+    ["/about", "/#about"],
+    ["/services", "/#services"],
+    ["/contact", "/#contact"],
+  ])("redireciona %s para %s de forma permanente (308)", async (source, destination) => {
+    const redirects = await nextConfig.redirects!();
+
+    expect(redirects.filter((redirect) => redirect.source === source)).toEqual([
+      { source, destination, permanent: true },
+    ]);
+  });
+
+  it("define exatamente os quatro redirects previstos", async () => {
+    const redirects = await nextConfig.redirects!();
+
+    expect(redirects.map((redirect) => redirect.source).sort()).toEqual([
+      "/about",
+      "/contact",
+      "/services",
+      "/trabalhos",
+    ]);
+  });
+
+  it("nenhum destino é também uma origem (sem cadeia nem loop)", async () => {
+    const redirects = await nextConfig.redirects!();
+    const sources = new Set(redirects.map((redirect) => redirect.source));
+
+    redirects.forEach(({ destination }) => {
+      const pathname = new URL(destination, "http://localhost").pathname;
+
+      expect(sources.has(pathname)).toBe(false);
+    });
+  });
+});

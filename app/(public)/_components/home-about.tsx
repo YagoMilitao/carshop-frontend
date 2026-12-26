@@ -17,7 +17,7 @@ export type HomeAboutContent = {
 /**
  * Copy aprovada pelo usuário em CARSHOP-169, usada literalmente (sem
  * paráfrase). Os diferenciais são apenas títulos: não há descrições
- * aprovadas. Vive só na Home; `/about` permanece inalterado.
+ * aprovadas. Vive só na Home.
  */
 export const HOME_ABOUT_CONTENT = {
   heading: "Hello, we are DreamUP",

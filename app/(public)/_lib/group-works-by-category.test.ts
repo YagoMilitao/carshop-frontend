@@ -3,13 +3,13 @@ import { makeServiceWork as makeWork } from '@/test/fixtures/service-work'
 
 vi.mock('server-only', () => ({}))
 
-const { groupWorksByCategory, SERVICE_PROJECT_LINKS_LIMIT } = await import(
-  './group-works-by-category'
-)
+const { groupWorksByCategory } = await import('./group-works-by-category')
 
 describe('groupWorksByCategory', () => {
-  it('expõe o limite de links por categoria', () => {
-    expect(SERVICE_PROJECT_LINKS_LIMIT).toBe(4)
+  it('retorna apenas key e label por categoria (CARSHOP-164)', () => {
+    const result = groupWorksByCategory([makeWork('1', 'Bancos'), makeWork('2', 'Bancos')])
+
+    expect(result).toEqual([{ key: 'bancos', label: 'Bancos' }])
   })
 
   it('agrupa ignorando caixa e espaços extras, com o label da primeira ocorrência', () => {
@@ -22,7 +22,6 @@ describe('groupWorksByCategory', () => {
     expect(result).toHaveLength(1)
     expect(result[0].label).toBe('Bancos de Couro')
     expect(result[0].key).toBe('bancos de couro')
-    expect(result[0].works.map((work) => work.id)).toEqual(['1', '2', '3'])
   })
 
   it('colapsa espaços internos e aplica trim no label', () => {
@@ -42,7 +41,6 @@ describe('groupWorksByCategory', () => {
     ])
 
     expect(result.map((group) => group.label)).toEqual(['Restauração', 'Restauracao'])
-    expect(result[0].works.map((work) => work.id)).toEqual(['1', '2'])
   })
 
   it('não aplica stemming nem sinônimos', () => {
@@ -70,26 +68,6 @@ describe('groupWorksByCategory', () => {
     ])
 
     expect(result.map((group) => group.label)).toEqual(['Volantes', 'Bancos', 'Tetos'])
-  })
-
-  it('usa como preview o primeiro work do grupo que tem imagem', () => {
-    const [group] = groupWorksByCategory([
-      makeWork('1', 'Bancos', false),
-      makeWork('2', 'Bancos'),
-      makeWork('3', 'Bancos'),
-    ])
-
-    expect(group.preview?.work.id).toBe('2')
-    expect(group.preview?.image.id).toBe('2-cover')
-  })
-
-  it('preview é null quando nenhum work do grupo tem imagem', () => {
-    const [group] = groupWorksByCategory([
-      makeWork('1', 'Bancos', false),
-      makeWork('2', 'Bancos', false),
-    ])
-
-    expect(group.preview).toBeNull()
   })
 
   it('retorna lista vazia sem works e não muta a entrada', () => {

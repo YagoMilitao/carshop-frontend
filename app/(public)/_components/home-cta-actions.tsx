@@ -21,8 +21,7 @@ type HomeCtaActionsProps = {
 }
 
 /**
- * Ações de CTA públicas, compartilhadas entre Hero, `#contact`, `/contact`
- * e `/services`.
+ * Ações de CTA públicas, compartilhadas entre Hero e `#contact`.
  *
  * "Get a Quote" é um link para a seção `#contact` da Home (CARSHOP-171) —
  * não há fluxo de orçamento/endpoint. `h-11` garante alvo de toque de 44px
