@@ -1,16 +1,9 @@
 import type { Work } from "@/lib/api/works"
-import type { ProjectPreviewItem } from "../_components/project-preview"
-import { resolvePreviewImage } from "../portfolio/_lib/resolve-preview-image"
 
 export type ServiceCategory = {
   key: string
   label: string
-  works: Work[]
-  preview: ProjectPreviewItem | null
 }
-
-/** Quantidade máxima de links de projeto listados por categoria. */
-export const SERVICE_PROJECT_LINKS_LIMIT = 4
 
 function collapseWhitespace(value: string): string {
   return value.normalize("NFC").trim().replace(/\s+/g, " ")
@@ -37,21 +30,9 @@ export function groupWorksByCategory(
     }
 
     const key = label.toLocaleLowerCase("pt-BR")
-    let group = groups.get(key)
 
-    if (!group) {
-      group = { key, label, works: [], preview: null }
-      groups.set(key, group)
-    }
-
-    group.works.push(work)
-
-    if (!group.preview) {
-      const image = resolvePreviewImage(work)
-
-      if (image) {
-        group.preview = { work, image }
-      }
+    if (!groups.has(key)) {
+      groups.set(key, { key, label })
     }
   }
 

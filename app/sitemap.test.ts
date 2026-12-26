@@ -42,14 +42,25 @@ describe('app/sitemap', () => {
 
     expect(urls).toEqual([
       'http://localhost:3000/',
-      'http://localhost:3000/about',
-      'http://localhost:3000/services',
       'http://localhost:3000/portfolio',
-      'http://localhost:3000/contact',
     ])
     result.forEach((entry) => {
       expect(entry.lastModified).toBeInstanceOf(Date)
     })
+  })
+
+  it('não inclui rota descontinuada nem URL com fragmento (CARSHOP-164)', async () => {
+    getWorksMock.mockResolvedValue([publishedWork])
+    const { default: sitemap } = await import('./sitemap')
+
+    const urls = (await sitemap()).map((entry) => new URL(entry.url))
+
+    expect(urls.some((url) => url.hash !== '')).toBe(false)
+    expect(
+      urls.some((url) =>
+        ['/about', '/services', '/contact'].includes(url.pathname),
+      ),
+    ).toBe(false)
   })
 
   it('não inclui /admin', async () => {
@@ -82,7 +93,7 @@ describe('app/sitemap', () => {
     ).toBe(false)
   })
 
-  it('preserva as 5 rotas estáticas mesmo com works dinâmicos presentes', async () => {
+  it('preserva as 2 rotas estáticas mesmo com works dinâmicos presentes', async () => {
     getWorksMock.mockResolvedValue([publishedWork])
     const { default: sitemap } = await import('./sitemap')
 
@@ -91,8 +102,8 @@ describe('app/sitemap', () => {
       (entry) => !entry.url.includes('/portfolio/restauracao'),
     ).length
 
-    expect(staticCount).toBe(5)
-    expect(result).toHaveLength(6)
+    expect(staticCount).toBe(2)
+    expect(result).toHaveLength(3)
   })
 
   it('retorna apenas as rotas estáticas quando getWorks falha (fallback gracioso)', async () => {
@@ -107,10 +118,7 @@ describe('app/sitemap', () => {
 
     expect(urls).toEqual([
       'http://localhost:3000/',
-      'http://localhost:3000/about',
-      'http://localhost:3000/services',
       'http://localhost:3000/portfolio',
-      'http://localhost:3000/contact',
     ])
     expect(consoleErrorSpy).toHaveBeenCalledTimes(1)
 

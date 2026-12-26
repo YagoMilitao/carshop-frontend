@@ -782,6 +782,24 @@ describe('HomePage (public)', () => {
       expect(container.querySelector('a[href="/contact"]')).toBeNull()
       expect(container.textContent ?? '').not.toMatch(/contact page/i)
     })
+
+    it.each([
+      ['com works', ['1', '2', '3', '4', '5']],
+      ['sem works', []],
+    ])('nenhum link da Home (%s) aponta para rota descontinuada (CARSHOP-164)', async (_, ids) => {
+      getWorksMock.mockResolvedValue(ids.map((id) => makeWork(id)))
+      getSocialLinksMock.mockReturnValue([])
+      const { container } = await renderHome()
+
+      const pathnames = Array.from(container.querySelectorAll('a[href]'), (link) =>
+        new URL(link.getAttribute('href') ?? '', 'http://localhost').pathname.replace(/(.)\/$/, '$1'),
+      )
+
+      expect(pathnames.length).toBeGreaterThan(0)
+      for (const retired of ['/about', '/services', '/contact']) {
+        expect(pathnames).not.toContain(retired)
+      }
+    })
   })
 
   it('renderiza #process com o conteúdo aprovado, entre #services e #about (CARSHOP-162/168)', async () => {
