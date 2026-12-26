@@ -37,10 +37,11 @@ function makeItem(id: string): HomeWork {
 }
 
 describe('FeaturedWorks', () => {
-  it('não renderiza nada quando a lista está vazia', () => {
-    const { container } = render(<FeaturedWorks featured={[]} />)
+  it('oferece o portfólio quando não há projetos em destaque', () => {
+    render(<FeaturedWorks featured={[]} />)
 
-    expect(container).toBeEmptyDOMElement()
+    expect(screen.getByRole('region', { name: 'Our Work' })).toHaveAttribute('id', 'our-work')
+    expect(screen.getByRole('link', { name: 'View all projects' })).toHaveAttribute('href', '/portfolio')
   })
 
   it('com 1 item: somente o dominante, sem lista de apoio', () => {

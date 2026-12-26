@@ -109,8 +109,8 @@ function expectDegradedHome() {
   expect(about).toHaveAttribute('aria-labelledby', 'home-about-heading')
   expect(about?.querySelector('img')).toBeNull()
   expect(screen.queryByRole('img')).not.toBeInTheDocument()
-  expect(screen.queryByRole('heading', { name: 'Our Work' })).not.toBeInTheDocument()
-  expect(screen.queryByRole('link', { name: 'View all projects' })).not.toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Our Work' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'View all projects' })).toHaveAttribute('href', '/portfolio')
   expect(toastErrorMock).not.toHaveBeenCalled()
 }
 
@@ -377,7 +377,7 @@ describe('HomePage (public)', () => {
   })
 
   describe('ordem e ids na Home degradada (CARSHOP-162)', () => {
-    const degradedOrder = ['hero', 'services', 'process', 'about', 'contact']
+    const degradedOrder = ['hero', 'our-work', 'services', 'process', 'about', 'contact']
 
     function getSectionIds(container: HTMLElement): string[] {
       return Array.from(container.querySelectorAll('section')).map((section) => section.id)
@@ -388,7 +388,7 @@ describe('HomePage (public)', () => {
       const { container } = await renderHome()
 
       expect(getSectionIds(container)).toEqual(degradedOrder)
-      expect(container.querySelector('#our-work')).toBeNull()
+      expect(container.querySelector('#our-work')).toBeInTheDocument()
       expect(container.querySelector('#reviews')).toBeNull()
     })
 
@@ -443,10 +443,10 @@ describe('HomePage (public)', () => {
     await renderHome()
 
     expect(screen.getAllByRole('img')).toHaveLength(1)
-    expect(screen.queryByRole('heading', { name: 'Our Work' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Our Work' })).toBeInTheDocument()
   })
 
-  it('com lista vazia: Hero tipográfico e #contact, sem imagens nem "Our Work"', async () => {
+  it('com lista vazia: Hero tipográfico, #contact e acesso ao portfólio', async () => {
     getWorksMock.mockResolvedValue([])
     await renderHome()
 
@@ -632,42 +632,42 @@ describe('HomePage (public)', () => {
       expect(ourWork?.nextElementSibling).toBe(container.querySelector('section#services'))
     })
 
-    it('com uma única capa (featured vazio): ambos → /portfolio e sem #our-work', async () => {
+    it('com uma única capa (featured vazio): ambos → /portfolio e âncora com alternativa', async () => {
       getWorksMock.mockResolvedValue([makeWork('1')])
       await renderHome()
 
-      expect(getOurWorkSection()).toBeNull()
-      expect(document.querySelector('#our-work')).toBeNull()
+      expect(getOurWorkSection()).toBeInTheDocument()
+      expect(document.querySelector('#our-work')).toBeInTheDocument()
       expectViewOurWorkHrefs('/portfolio')
     })
 
-    it('sem works com capa: ambos → /portfolio e sem #our-work', async () => {
+    it('sem works com capa: ambos → /portfolio e âncora com alternativa', async () => {
       getWorksMock.mockResolvedValue([
         makeWork('1', { hasCover: false }),
         makeWork('2', { hasCover: false }),
       ])
       const { container } = await renderHome()
 
-      expect(getOurWorkSection()).toBeNull()
+      expect(getOurWorkSection()).toBeInTheDocument()
       expect(container.querySelector('a[href*="#our-work"]')).toBeNull()
       expectViewOurWorkHrefs('/portfolio')
     })
 
-    it('com lista vazia: ambos → /portfolio e sem #our-work', async () => {
+    it('com lista vazia: ambos → /portfolio e âncora com alternativa', async () => {
       getWorksMock.mockResolvedValue([])
       const { container } = await renderHome()
 
-      expect(getOurWorkSection()).toBeNull()
+      expect(getOurWorkSection()).toBeInTheDocument()
       expect(container.querySelector('a[href*="#our-work"]')).toBeNull()
       expectViewOurWorkHrefs('/portfolio')
     })
 
-    it('quando getWorks() falha: ambos → /portfolio e sem #our-work', async () => {
+    it('quando getWorks() falha: ambos → /portfolio e âncora com alternativa', async () => {
       vi.spyOn(console, 'error').mockImplementation(() => {})
       getWorksMock.mockRejectedValue(new Error('backend indisponível'))
       const { container } = await renderHome()
 
-      expect(getOurWorkSection()).toBeNull()
+      expect(getOurWorkSection()).toBeInTheDocument()
       expect(container.querySelector('a[href*="#our-work"]')).toBeNull()
       expectViewOurWorkHrefs('/portfolio')
     })
@@ -682,7 +682,7 @@ describe('HomePage (public)', () => {
       })
       await renderHome()
 
-      expect(getOurWorkSection()).toBeNull()
+      expect(getOurWorkSection()).toBeInTheDocument()
       expectViewOurWorkHrefs('/portfolio')
     })
 
@@ -954,7 +954,7 @@ describe('HomePage (public)', () => {
       expect(screen.getByAltText('Imagem escolhida no Admin')).toBeInTheDocument()
       expect(container.querySelector('figcaption')).toBeNull()
       expect(container.querySelector('a[href^="/portfolio/"]')).toBeNull()
-      expect(screen.queryByRole('heading', { name: 'Our Work' })).not.toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Our Work' })).toBeInTheDocument()
     })
 
     it('alt vazio com work resolvido: usa o título do work como alt', async () => {
@@ -1153,7 +1153,7 @@ describe('HomePage (public)', () => {
       ])
     })
 
-    it('#reviews renderiza mesmo quando "Our Work" é omitida', async () => {
+    it('#reviews renderiza quando não há projetos em destaque', async () => {
       const noCover = [makeWork('1', { hasCover: false })]
       getWorksMock.mockResolvedValue(noCover)
       getWorkCommentsMock.mockResolvedValue([
@@ -1161,12 +1161,13 @@ describe('HomePage (public)', () => {
       ])
       const { container } = await renderHome()
 
-      expect(screen.queryByRole('heading', { name: 'Our Work' })).not.toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Our Work' })).toBeInTheDocument()
       const labelledBy = Array.from(container.querySelectorAll('section')).map((section) =>
         section.getAttribute('aria-labelledby'),
       )
       expect(labelledBy).toEqual([
         'home-hero-heading',
+        'our-work-heading',
         'services-heading',
         'home-process-heading',
         'home-about-heading',
@@ -1175,6 +1176,7 @@ describe('HomePage (public)', () => {
       ])
       expect(Array.from(container.querySelectorAll('section')).map((item) => item.id)).toEqual([
         'hero',
+        'our-work',
         'services',
         'process',
         'about',
