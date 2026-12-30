@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState, type FocusEvent, type KeyboardEvent } from "react"
+import { useEffect, useRef, useState } from "react"
 import { LuMenu, LuX } from "react-icons/lu"
 import { cn } from "@/lib/utils"
 import { navLinks } from "./nav-links"
@@ -11,25 +11,45 @@ import { ContactAnchorLink } from "@/components/contact/contact-anchor-link"
 export function MobileNav() {
   const [isOpen, setIsOpen] = useState(false)
 
+  const navRef = useRef<HTMLDivElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
 
-  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key !== "Escape" || !isOpen) return
+  useEffect(() => {
+    if (!isOpen) return
 
-    setIsOpen(false)
-    toggleRef.current?.focus()
-  }
+    function handleKeyDown(event: KeyboardEvent) {
+      const nav = navRef.current
+      if (
+        event.key !== "Escape" ||
+        !nav ||
+        !(event.target instanceof Node) ||
+        !nav.contains(event.target)
+      ) {
+        return
+      }
 
-  // O painel cobre o conteúdo: aberto com o foco fora dele, o elemento focado
-  // ficaria escondido. `relatedTarget` nulo (clique em área não focável ou
-  // botão/link no Safari) não fecha, para não engolir o clique no painel.
-  function handleBlur(event: FocusEvent<HTMLDivElement>) {
-    const next = event.relatedTarget
-    if (next && !event.currentTarget.contains(next)) setIsOpen(false)
-  }
+      setIsOpen(false)
+      toggleRef.current?.focus()
+    }
+
+    function handleFocusIn(event: FocusEvent) {
+      const nav = navRef.current
+      if (nav && event.target instanceof Node && !nav.contains(event.target)) {
+        setIsOpen(false)
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown)
+    document.addEventListener("focusin", handleFocusIn)
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown)
+      document.removeEventListener("focusin", handleFocusIn)
+    }
+  }, [isOpen])
 
   return (
-    <div className="md:hidden" onKeyDown={handleKeyDown} onBlur={handleBlur}>
+    <div ref={navRef} className="md:hidden">
       <Button
         ref={toggleRef}
         type="button"
