@@ -350,9 +350,10 @@ describe('ProjectDetailsPage', () => {
       params: Promise.resolve({ slug: baseWork.slug }),
     })
 
-    expect(metadata.title).toBe(`${baseWork.title} — DreamUP Auto Interiors`)
+    expect(metadata.title).toBe(baseWork.title)
     expect(metadata.openGraph).toMatchObject({
       type: 'article',
+      title: `${baseWork.title} — DreamUP Auto Interiors`,
       images: [{ url: baseWork.images[0].url, alt: baseWork.images[0].alt }],
     })
     expect(metadata.alternates?.canonical).toBe(`/portfolio/${baseWork.slug}`)
