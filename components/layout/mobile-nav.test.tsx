@@ -132,4 +132,39 @@ describe("MobileNav", () => {
         expect(link.className).toContain("focus-visible:ring");
       });
   });
+
+  it("fecha o menu com Escape e devolve o foco ao botão", async () => {
+    const user = userEvent.setup();
+    render(<MobileNav />);
+    const toggle = screen.getByRole("button", { name: "Abrir menu de navegação" });
+
+    await user.click(toggle);
+    await user.tab();
+    await user.keyboard("{Escape}");
+
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveFocus();
+  });
+
+  it("fecha o menu quando o foco sai dele pelo teclado", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <MobileNav />
+        <button type="button">fora</button>
+      </>,
+    );
+    const toggle = screen.getByRole("button", { name: "Abrir menu de navegação" });
+
+    await user.click(toggle);
+    // links do painel + CTA; o Tab seguinte sai do menu
+    for (let i = 0; i < navLinks.length + 1; i += 1) {
+      await user.tab();
+    }
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await user.tab();
+
+    expect(screen.getByRole("button", { name: "fora" })).toHaveFocus();
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+  });
 });
