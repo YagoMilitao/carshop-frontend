@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState, type FocusEvent, type KeyboardEvent } from "react"
 import { LuMenu, LuX } from "react-icons/lu"
 import { cn } from "@/lib/utils"
 import { navLinks } from "./nav-links"
@@ -11,9 +11,27 @@ import { ContactAnchorLink } from "@/components/contact/contact-anchor-link"
 export function MobileNav() {
   const [isOpen, setIsOpen] = useState(false)
 
+  const toggleRef = useRef<HTMLButtonElement>(null)
+
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "Escape" || !isOpen) return
+
+    setIsOpen(false)
+    toggleRef.current?.focus()
+  }
+
+  // O painel cobre o conteúdo: aberto com o foco fora dele, o elemento focado
+  // ficaria escondido. `relatedTarget` nulo (clique em área não focável ou
+  // botão/link no Safari) não fecha, para não engolir o clique no painel.
+  function handleBlur(event: FocusEvent<HTMLDivElement>) {
+    const next = event.relatedTarget
+    if (next && !event.currentTarget.contains(next)) setIsOpen(false)
+  }
+
   return (
-    <div className="md:hidden">
+    <div className="md:hidden" onKeyDown={handleKeyDown} onBlur={handleBlur}>
       <Button
+        ref={toggleRef}
         type="button"
         variant="ghost"
         size="icon"
