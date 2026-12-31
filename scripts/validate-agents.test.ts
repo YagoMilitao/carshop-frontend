@@ -1,13 +1,12 @@
 // @vitest-environment node
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
 
 const scriptsDir = path.dirname(fileURLToPath(import.meta.url))
-const repoRoot = path.resolve(scriptsDir, '..')
 const validatorPath = path.join(scriptsDir, 'validate-agents.mjs')
 
 const agents = [
@@ -80,9 +79,10 @@ interface ValidatorResult {
 }
 
 const runValidator = (root: string): ValidatorResult => {
-  const result = spawnSync(process.execPath, [validatorPath, root], {
-    encoding: 'utf8',
-  })
+  // The validator checks the repository it lives in, so run a copy of it.
+  const fixtureValidator = path.join(root, 'scripts/validate-agents.mjs')
+  cpSync(validatorPath, fixtureValidator)
+  const result = spawnSync(process.execPath, [fixtureValidator], { encoding: 'utf8' })
   return { status: result.status, output: `${result.stdout}${result.stderr}` }
 }
 
@@ -196,39 +196,26 @@ describe('validate-agents', () => {
     expect(result.output).toContain('.claude/agents/reviewer.md')
   })
 
-  it.each(readOnlyAgents)('fails when the read-only %s agent declares Write', (agent) => {
+  // NotebookEdit also writes files (review-report.md Review 1, finding L-4).
+  const forbiddenDeclarations = [
+    { tool: 'Write', tools: 'Read, Write, Grep' },
+    { tool: 'Edit', tools: 'Read, Edit, Grep, Bash' },
+    { tool: 'NotebookEdit', tools: 'Read, NotebookEdit, Grep' },
+  ]
+
+  it.each(
+    readOnlyAgents.flatMap((agent) =>
+      forbiddenDeclarations.map((declaration) => ({ agent, ...declaration })),
+    ),
+  )('fails when the read-only $agent agent declares $tool', ({ agent, tool, tools }) => {
     const root = createValidFixture()
-    writeFile(root, `.claude/agents/${agent}.md`, frontmatter(agent, 'Read, Write, Grep'))
+    writeFile(root, `.claude/agents/${agent}.md`, frontmatter(agent, tools))
 
     const result = runValidator(root)
 
     expect(result.status).toBe(1)
     expect(result.output).toContain(`.claude/agents/${agent}.md`)
-    expect(result.output).toContain('Write')
-  })
-
-  it.each(readOnlyAgents)('fails when the read-only %s agent declares Edit', (agent) => {
-    const root = createValidFixture()
-    writeFile(root, `.claude/agents/${agent}.md`, frontmatter(agent, 'Read, Edit, Grep, Bash'))
-
-    const result = runValidator(root)
-
-    expect(result.status).toBe(1)
-    expect(result.output).toContain(`.claude/agents/${agent}.md`)
-    expect(result.output).toContain('Edit')
-  })
-
-  // Added by the developer (implementation Run 3) for review-report.md
-  // Review 1 finding L-4: NotebookEdit also writes files.
-  it.each(readOnlyAgents)('fails when the read-only %s agent declares NotebookEdit', (agent) => {
-    const root = createValidFixture()
-    writeFile(root, `.claude/agents/${agent}.md`, frontmatter(agent, 'Read, NotebookEdit, Grep'))
-
-    const result = runValidator(root)
-
-    expect(result.status).toBe(1)
-    expect(result.output).toContain(`.claude/agents/${agent}.md`)
-    expect(result.output).toContain('NotebookEdit')
+    expect(result.output).toContain(tool)
   })
 
   // `tools` written as a YAML block list or flow list must not bypass the
@@ -315,7 +302,10 @@ describe('validate-agents', () => {
   })
 
   it('passes on the real repository', () => {
-    const result = runValidator(repoRoot)
+    const { status, stdout, stderr } = spawnSync(process.execPath, [validatorPath], {
+      encoding: 'utf8',
+    })
+    const result = { status, output: `${stdout}${stderr}` }
 
     expect(result.output).not.toContain('falhou')
     expect(result.status).toBe(0)

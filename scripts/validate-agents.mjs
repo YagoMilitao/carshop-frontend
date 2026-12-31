@@ -3,18 +3,17 @@
 // completo: CLAUDE.md com o gate de Plan Mode, os 10 subagentes em
 // .claude/agents/ (os somente-leitura sem Write/Edit/NotebookEdit em `tools`), as 18 regras em docs/rules/, docs/agents/workflow.md e as
 // 4 skills de entrada em .claude/skills/.
-// Uso: node scripts/validate-agents.mjs [raiz-do-repo]
-// A raiz opcional existe para os testes (scripts/validate-agents.test.ts)
-// validarem repositórios de fixture; sem argumento, valida este repositório.
+// Uso: node scripts/validate-agents.mjs
+// Valida sempre o repositório onde o script está (sem caminho por argumento);
+// os testes copiam o script para dentro de cada repositório de fixture.
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
-const defaultRootDir = path.resolve(
+const rootDir = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "..",
 );
-const rootDir = process.argv[2] ? path.resolve(process.argv[2]) : defaultRootDir;
 
 const requiredAgents = [
   "task-reader",
@@ -65,7 +64,12 @@ const planModeGateHeading = /^#{2,3} Plan Mode gate\b/m;
 
 // Agentes somente-leitura: a restrição é estrutural (sem Write/Edit/NotebookEdit
 // no frontmatter `tools`), não apenas uma instrução no corpo do agente.
-const readOnlyAgents = ["architect", "reviewer", "task-reader", "knowledge-reader"];
+const readOnlyAgents = new Set([
+  "architect",
+  "reviewer",
+  "task-reader",
+  "knowledge-reader",
+]);
 const writeTools = ["Write", "Edit", "NotebookEdit"];
 
 // Retorna os campos não vazios do frontmatter, ou null se o bloco
@@ -86,7 +90,7 @@ const parseFrontmatter = (content) => {
       return fields;
     }
 
-    const listItem = /^\s+-\s+(.*)$/.exec(line);
+    const listItem = /^\s+-(\s.*)$/.exec(line);
     if (listItem !== null && currentKey !== null) {
       const item = listItem[1].trim();
       const previous = fields.get(currentKey);
@@ -149,7 +153,7 @@ const checkFrontmatterFile = (relativePath, label) => {
 for (const agent of requiredAgents) {
   const relativePath = `.claude/agents/${agent}.md`;
   const fields = checkFrontmatterFile(relativePath, "Agente");
-  if (fields === null || !readOnlyAgents.includes(agent)) {
+  if (fields === null || !readOnlyAgents.has(agent)) {
     continue;
   }
 

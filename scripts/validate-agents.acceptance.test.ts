@@ -26,7 +26,10 @@ const copyRealSetup = (): string => {
 }
 
 const run = (root: string): { status: number | null; output: string } => {
-  const result = spawnSync(process.execPath, [validatorPath, root], { encoding: 'utf8' })
+  // The validator checks the repository it lives in, so run a copy of it.
+  const fixtureValidator = path.join(root, 'scripts/validate-agents.mjs')
+  cpSync(validatorPath, fixtureValidator)
+  const result = spawnSync(process.execPath, [fixtureValidator], { encoding: 'utf8' })
   return { status: result.status, output: `${result.stdout}${result.stderr}` }
 }
 
