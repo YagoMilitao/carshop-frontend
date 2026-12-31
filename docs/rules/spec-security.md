@@ -6,7 +6,14 @@
   variable names, when relevant.
 - Specs/plans do not expose customer personal data unnecessarily; if a real
   example is needed for context, use fictitious/anonymized data.
-- `specs/` is local and temporary: it is gitignored and never committed.
-  Specs/plans may be deleted once the task is approved.
-- `spec-writer` and `plan-writer` are responsible for this check before
-  persisting the corresponding file.
+- `specs/` is local, gitignored, and never committed. It is the persistent
+  handoff directory between chats (see
+  [docs/agents/workflow.md](../agents/workflow.md#persistence-and-git-policy)):
+  a task directory may be deleted only after the `knowledge-manager` has
+  written the task's Obsidian note `CarShop/Tasks/CARSHOP-XX.md`.
+- These rules apply to every task artifact (`spec.md`, `plan.md`,
+  `timeline.md`, `dev-report.md`, `test-report.md`, `review-report.md`) and
+  to the Obsidian task note derived from them.
+- Each agent that writes an artifact is responsible for this check before
+  persisting it (`spec-writer`, `plan-writer`, `developer`, `tester`,
+  the review chat's main session (`review-report.md`), `knowledge-manager`).

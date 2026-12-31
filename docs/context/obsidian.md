@@ -25,6 +25,9 @@ dedicated folder, with the following subfolder convention:
   that have not yet become a decision.
 - `CarShop/Decisions` — product/process decisions that are not strictly
   architectural (e.g., branch conventions, review flow).
+- `CarShop/Tasks` — one note per approved task (`CARSHOP-XX.md`), the
+  permanent searchable record of the task's local `specs/CARSHOP-XX/`
+  artifacts (see [Task notes](#task-notes)).
 
 ## Source precedence
 
@@ -50,6 +53,10 @@ source and must not guide implementation on their own.
   hand clearly benefits from historical/architectural context (e.g., a
   question about a decision already made, an ADR relevant to the area being
   touched).
+- When reading, search `CarShop/Tasks/` for related past tasks (same area,
+  component, or files) in addition to `Architecture`, `ADRs`, `Studies` and
+  `Decisions`. Task notes record what was done; they are not decisions by
+  themselves.
 - **The `CarShop/` vault folder is shared across multiple CarShop
   repositories** (at least `carshop-frontend` and `carshop-backend`), not
   scoped to this repository alone. Before treating an ADR/note found in the
@@ -89,7 +96,9 @@ source and must not guide implementation on their own.
   - `CarShop/Architecture` — an update to an already-existing architecture
     document (not a new one-off decision).
   Not every task requires a note in every subfolder — write only what is
-  genuinely relevant; a TRIVIAL task may not generate any note.
+  genuinely relevant. The exception is `CarShop/Tasks`: the task note is
+  **always** written for an approved task, including TRIVIAL tasks (see
+  [Task notes](#task-notes)).
 - Outside this exception, agents must not write to or edit vault files as
   an unrequested side effect (e.g., mid-implementation, before the
   `reviewer`'s approval).
@@ -99,15 +108,69 @@ source and must not guide implementation on their own.
   added to `.gitignore` whenever they exist in this working directory, to
   avoid accidentally committing personal/private content.
 
+## Task notes
+
+`CarShop/Tasks/CARSHOP-XX.md` is written by the `knowledge-manager` after
+the `reviewer` approves the task with no blocking findings (no `BLOCKER` and
+no `HIGH`). It is the
+permanent record that allows the local `specs/CARSHOP-XX/` directory to be
+deleted (see [docs/agents/workflow.md](../agents/workflow.md)). If the note
+already exists (re-review), update it instead of creating a duplicate.
+
+The vault is local and outside this repository. Its location comes from the
+optional, non-secret `OBSIDIAN_VAULT_ID` environment variable defined in
+`CLAUDE.md`; task notes go to the `Tasks/` folder of the CarShop vault it
+points to. Never write a machine-specific vault path in versioned files. If
+the variable or the vault is unavailable, the responsible agent reports the
+missing context and continues when the task can safely proceed; the
+`knowledge-manager` reports that the task note could not be written, and
+`specs/CARSHOP-XX/` must be kept.
+
+Template:
+
+```markdown
+# CARSHOP-XX — <title>
+
+- Repository: carshop-frontend
+- Branch / PR: <branch> / <PR link or "not opened">
+- Size: TRIVIAL | SMALL | NON-TRIVIAL
+- Planning mode: Plan Mode used | skipped by explicit user choice | not applicable
+- Review: approved on <UTC date>
+
+## Objective
+
+## Acceptance criteria
+<AC-n list with final status>
+
+## Decisions
+<key decisions and links to ADR/Decisions notes, if any>
+
+## Files changed
+
+## Tests
+<tester result summary: commands, coverage vs 80%, failures fixed>
+
+## Timing
+<phase shares from timeline.md and PERFORMANCE HOTSPOT, if any>
+
+## Related
+<related tasks and notes>
+```
+
+Never copy secrets, tokens, passwords, `.env` content, or customer personal
+data into the note — [docs/rules/spec-security.md](../rules/spec-security.md)
+applies.
+
 ## Quick summary (agent checklist)
 
 - [ ] Confirmed whether a vault/synced folder is available in the
       environment before attempting to read or write
 - [ ] Precedence respected: code > approved decisions > Notion task >
       Obsidian study notes
-- [ ] At the end of a task approved by the `reviewer`, a note automatically
-      recorded in the correct vault subfolder (ADR/Learnings/
-      Troubleshooting/Patterns/Architecture), when genuinely relevant
+- [ ] At the end of a task approved by the `reviewer`, the task note
+      `CarShop/Tasks/CARSHOP-XX.md` always recorded, plus a note in the
+      correct vault subfolder (ADR/Learnings/Troubleshooting/Patterns/
+      Architecture) when genuinely relevant
 - [ ] No secrets, tokens, passwords, or `.env` content referenced or copied
       into the vault
 - [ ] Local vault paths in `.gitignore`, when applicable

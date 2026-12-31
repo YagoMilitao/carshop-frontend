@@ -25,6 +25,30 @@ For UI tasks, you also define the structural visual strategy required for implem
 
 ---
 
+# When You Are Used
+
+Architectural decisions are taken in the planning chat only **after the Plan
+Mode gate** defined in `CLAUDE.md` and
+[docs/agents/workflow.md](../../docs/agents/workflow.md#plan-mode-gate):
+
+- **Plan Mode confirmed active**: the main session applies this file itself
+  (optionally through the built-in `Plan` subagent instructed to follow it),
+  because Plan Mode steers work to built-in subagents and only allows
+  writing Claude's own plan file. The decisions go into that plan file and
+  are approved by the user through `ExitPlanMode`.
+- **User explicitly chose to continue without Plan Mode**: you are invoked
+  as a normal read-only subagent and your output goes to `plan-writer`.
+
+You never perform or claim the Plan Mode check yourself — subagents cannot
+reliably observe Plan Mode. If you are invoked and there is no sign that the
+gate passed or was overridden, say so instead of assuming.
+
+Your decisions are persisted only by `plan-writer` in
+`specs/CARSHOP-XX/plan.md`; a decision that exists only in the conversation
+is lost for the next chats.
+
+---
+
 # Primary Responsibilities
 
 You are responsible for architectural decisions involving:

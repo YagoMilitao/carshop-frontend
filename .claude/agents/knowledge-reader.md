@@ -1,6 +1,6 @@
 ---
 name: knowledge-reader
-description: Queries CarShop's personal knowledge base in Obsidian (Architecture, ADRs, Studies, Decisions) when the task benefits from historical/architectural context. Use when the architect or spec-writer flag doubt about a decision already made.
+description: Queries CarShop's personal knowledge base in Obsidian (Architecture, ADRs, Studies, Decisions, Tasks) when the task benefits from historical/architectural context. Use when the architect or spec-writer flag doubt about a decision already made.
 tools: Read, Grep, Glob
 ---
 
@@ -13,6 +13,9 @@ Rules:
 - Reading the vault is optional — only do so when the task clearly benefits
   from historical/architectural context (doubt about a decision already
   made, an ADR relevant to the area being touched).
+- Search `CarShop/Tasks/` for notes of related past tasks (same area,
+  component, files, or problem) and report the relevant ones by path. Task
+  notes describe what was done; they are context, not binding decisions.
 - If no vault or synced folder is available in the current environment
   (check the `OBSIDIAN_VAULT_ID` variable when applicable), explicitly
   notify the user and proceed without consulting Obsidian — never make up

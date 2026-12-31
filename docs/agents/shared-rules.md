@@ -399,7 +399,7 @@ A task must never be automatically moved to:
 
 Permanent approved exception:
 
-After the `reviewer` approves the implementation with no blocking findings, the corresponding Notion task may automatically move to:
+After the `reviewer` approves the implementation with no blocking findings (no `BLOCKER` and no `HIGH`), the corresponding Notion task may automatically move to:
 
 `Review`
 
@@ -431,9 +431,42 @@ Avoid agent proliferation.
 
 ---
 
+## Handoff Between Chats
+
+Planning, implementation, testing and review run in separate chats, as
+defined in [workflow.md](./workflow.md).
+
+- The only valid handoff channel between chats is the task directory
+  `specs/CARSHOP-XX/` in the same repository working tree.
+- Never rely on earlier conversation history, `/tmp`, or memory outside the
+  repository to hand context to another chat.
+- Read the artifacts that exist; when an expected artifact is missing
+  (including legacy tasks), state what is missing instead of reconstructing
+  or fabricating it.
+- Evidence taken from another agent's artifact (for example
+  `dev-report.md`) is **reported** evidence, not verified fact, until it is
+  re-checked.
+
+---
+
+## Plan Mode Gate
+
+The Plan Mode gate is a **main-session** responsibility, defined in
+`CLAUDE.md` and detailed in [workflow.md](./workflow.md#plan-mode-gate).
+
+Subagents cannot reliably observe whether Plan Mode is active. No subagent
+performs the gate check or claims that Plan Mode is active or inactive.
+Agents that precede planning hand control back to the gate; `architect` and
+`plan-writer` work only after the gate passed or the user explicitly chose
+to continue without Plan Mode.
+
+---
+
 ## Performance Tracking
 
-Each workflow phase must be timed according to `CLAUDE.md`.
+Each workflow phase must be timed according to `CLAUDE.md`. When phases run
+in different chats, timing is recorded in `specs/CARSHOP-XX/timeline.md`
+(see [workflow.md](./workflow.md#timing-across-chats)).
 
 If one phase consumes more than 50% of the total task execution time, report:
 

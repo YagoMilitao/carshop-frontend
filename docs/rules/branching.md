@@ -1,7 +1,7 @@
 # Rule: Branch Naming
 
 - Mandatory pattern: `<type>/<task-id>-<short-description>`
-  (`<type>/CARSHOP-<numero>-<short-description>`). A task ID must be
+  (`<type>/CARSHOP-<number>-<short-description>`). A task ID must be
   identified before creating the branch — per `AGENTS.md`, agents must
   identify the current `CARSHOP-XX` task (or ask the user) before
   implementing, and that identification happens before the branch is
@@ -16,6 +16,28 @@
   kebab-case. It is required whenever a task ID exists.
 - Every working branch tied to a task references the corresponding Notion
   task ID (`CARSHOP-XX`).
+
+## Branches in the four-chat workflow
+
+The task workflow (see [docs/agents/workflow.md](../agents/workflow.md))
+creates and locates the task branch as follows:
+
+- **Planning (`/carshop-plan CARSHOP-<number>`)** looks for an existing
+  task branch first (see the lookup rule below). When none exists, it
+  suggests the name to the user (see
+  [Communicating the suggested branch to the user](#communicating-the-suggested-branch-to-the-user))
+  and, after confirmation, creates it from `master` with
+  `git switch -c <type>/CARSHOP-<number>-<short-description> master`. It
+  never commits or pushes, and never works on `master`.
+- **Implementation, testing and review (`/carshop-implement`,
+  `/carshop-test`, `/carshop-review`)** never create a branch. They find the
+  task branch by its `CARSHOP-<number>` segment, matching exactly
+  `*/CARSHOP-<number>-*` (for example
+  `git branch --list '*/CARSHOP-<number>-*'`), so that `CARSHOP-17` does not
+  match `CARSHOP-175`.
+- **Lookup rule:** if exactly one branch matches, it is the task branch. If
+  none or more than one matches, the chat stops and asks the user (in
+  pt-BR) instead of guessing or creating a branch.
 
 ## Official prefixes
 

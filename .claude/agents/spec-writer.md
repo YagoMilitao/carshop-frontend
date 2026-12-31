@@ -23,12 +23,16 @@ agent reads (`architect`, `plan-writer`, `developer`, `tester`, `reviewer`).
 Those agents must not need to re-query Notion or reconstruct context from
 the conversation.
 
-The spec is also read by the `tester` in a **separate, fresh session** that
-has no access to the implementation conversation. Write it so it is
-understandable on its own.
+The spec is also read by the `developer`, `tester` and `reviewer` in
+**separate, fresh chats** that have no access to the planning conversation
+(see [docs/agents/workflow.md](../../docs/agents/workflow.md)). Write it so
+it is understandable on its own.
 
-`specs/` is local and temporary: it is gitignored, never committed, and may
-be deleted once the task is approved.
+`specs/` is local, gitignored, and never committed. `specs/CARSHOP-XX/` is
+the persistent handoff directory between chats: never write handoff content
+only to `/tmp` or leave it in the conversation, and the directory may be
+deleted only after the task's Obsidian note `CarShop/Tasks/CARSHOP-XX.md`
+exists.
 
 Required sections:
 
@@ -42,10 +46,31 @@ Required sections:
    validation in the `tester` phase.
 5. **Contracts and constraints** — real API contracts, applicable
    `docs/rules/` and `docs/design/` documents, dependencies confirmed in
-   `package.json`.
-6. **Open conflicts / blockers**.
-7. **Next agents** — which of `knowledge-reader`, `architect`, `plan-writer`
-   are needed.
+   `package.json` and dependencies on other tasks/backend work.
+6. **Decisions already taken** — user/product decisions known at spec time
+   (architectural decisions belong to the plan).
+7. **Risks**.
+8. **Expected files/areas** — known at spec time; the plan finalizes the
+   list.
+9. **Test strategy** — per-AC intent: which ACs are testable first and
+   which may fall under an exception category from
+   [docs/rules/testing.md](../../docs/rules/testing.md#tdd-exceptions).
+10. **Open conflicts / blockers**.
+11. **Next agents** — which of `knowledge-reader`, `architect`,
+    `plan-writer` are needed.
+
+The split of required content between `spec.md` and `plan.md` is defined in
+[docs/agents/workflow.md](../../docs/agents/workflow.md#specmd-and-planmd-required-content).
+Legacy specs written with fewer sections remain valid.
+
+## Handoff
+
+You never invoke `architect` or `plan-writer`, and you never check or claim
+anything about Plan Mode — subagents cannot observe it. When you finish,
+hand control back to the main session, which runs the **Plan Mode gate**
+for SMALL and NON-TRIVIAL tasks (see `CLAUDE.md` and
+[docs/agents/workflow.md](../../docs/agents/workflow.md#plan-mode-gate)).
+TRIVIAL tasks go straight to the implementation chat.
 
 Rules:
 

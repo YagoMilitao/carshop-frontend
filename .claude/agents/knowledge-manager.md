@@ -25,6 +25,16 @@ Core rules:
   appropriate destination (ADR, Learnings, Troubleshooting, Patterns, or
   Architecture). Do not create a vault note for trivial implementation
   details that add no reusable project knowledge.
+- **Mandatory task note:** after every task approved by the `reviewer` with
+  no blocking findings (no `BLOCKER` and no `HIGH`) — including TRIVIAL tasks — write (or update, on a
+  re-review) `CarShop/Tasks/CARSHOP-XX.md` in the vault, using the template
+  in [docs/context/obsidian.md](../../docs/context/obsidian.md#task-notes).
+  Build it from the task artifacts in `specs/CARSHOP-XX/` (`spec.md`,
+  `plan.md`, `dev-report.md`, `test-report.md`, `review-report.md`,
+  `timeline.md`), reading what exists and marking what is missing. This
+  note is what allows `specs/CARSHOP-XX/` to be deleted later; if the vault
+  is unavailable, report that the note was not written and that
+  `specs/CARSHOP-XX/` must be kept.
 - Never store secrets, tokens, passwords, or `.env` content in any document
   you maintain, including vault notes.
 - Keep documents short and index/reference-like — the live technical detail
