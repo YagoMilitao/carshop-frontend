@@ -7,8 +7,8 @@ type ContactFollowLinksProps = {
 }
 
 /**
- * Canais sociais realmente configurados (CARSHOP-147), compartilhados entre
- * `/contact` e a seção `#contact` da Home (CARSHOP-171). Recebe os links
+ * Canais sociais realmente configurados (CARSHOP-147), usados na seção
+ * `#contact` da Home (CARSHOP-171). Recebe os links
  * via prop — a leitura do ambiente fica no Server Component hospedeiro
  * (server-only).
  */

@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { navLinks } from "./nav-links"
+import { SectionAnchorLink } from "./section-anchor-link"
 import { MobileNav } from "./mobile-nav"
 import { Container } from "./container"
 import { Button } from "@/components/ui/button"
@@ -21,12 +22,12 @@ export function Header() {
             <ul className="flex items-center gap-6">
               {navLinks.map((link) => (
                 <li key={link.href}>
-                  <Link
-                    href={link.href}
+                  <SectionAnchorLink
+                    sectionId={link.sectionId}
                     className="rounded-lg text-nav text-foreground outline-hidden hover:text-foreground/80 focus-visible:ring-3 focus-visible:ring-focus-ring"
                   >
                     {link.label}
-                  </Link>
+                  </SectionAnchorLink>
                 </li>
               ))}
             </ul>

@@ -31,7 +31,7 @@ this section only formalizes the convention already in use:
 
 - `app/` — routes and layouts (App Router). Route groups separate
   concerns without affecting the URL: `app/(public)` for the public site
-  (e.g. `about`, `contact`, `portfolio`, `services`) and
+  (e.g. `portfolio`) and
   `app/(admin)/admin` for the admin area (e.g. `login`, and the
   authenticated area under `(protected)`).
 - `components/ui/` — Shadcn/UI primitives. These are only added/updated

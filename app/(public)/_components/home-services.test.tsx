@@ -23,6 +23,12 @@ function getSection(container: HTMLElement): HTMLElement {
 }
 
 describe('HomeServices', () => {
+  it('section#services é focável programaticamente (tabIndex=-1) para a navegação por âncoras (CARSHOP-174)', () => {
+    const { container } = renderServices([])
+
+    expect(container.querySelector('section#services')).toHaveAttribute('tabindex', '-1')
+  })
+
   it('expõe os pilares aprovados e o limite de categorias', () => {
     expect(SERVICE_PILLARS).toEqual(['Upholstery', 'Restoration', 'Custom Work'])
     expect(HOME_SERVICE_CATEGORIES_LIMIT).toBe(6)

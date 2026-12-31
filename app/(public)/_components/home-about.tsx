@@ -17,7 +17,7 @@ export type HomeAboutContent = {
 /**
  * Copy aprovada pelo usuário em CARSHOP-169, usada literalmente (sem
  * paráfrase). Os diferenciais são apenas títulos: não há descrições
- * aprovadas. Vive só na Home; `/about` permanece inalterado.
+ * aprovadas. Vive só na Home.
  */
 export const HOME_ABOUT_CONTENT = {
   heading: "Hello, we are DreamUP",
@@ -30,6 +30,9 @@ export const HOME_ABOUT_CONTENT = {
     { title: "High quality" },
   ],
 } as const satisfies HomeAboutContent
+
+/** Email público de contato (requisito de CARSHOP-173). Não é segredo nem varia por ambiente. */
+export const HOME_ABOUT_EMAIL = "valeriansantos@live.com"
 
 type HomeAboutProps = {
   image: HomeWork | null
@@ -55,8 +58,9 @@ export function HomeAbout({
     <PageSection
       spacing="standard"
       id={HOME_SECTION_IDS.about}
+      tabIndex={-1}
       aria-labelledby="home-about-heading"
-      className="border-t border-border"
+      className="border-t border-border outline-hidden"
     >
       <div
         className={cn(
@@ -74,6 +78,12 @@ export function HomeAbout({
             {content.heading}
           </h2>
           <p className="text-body-lg text-secondary-foreground">{content.narrative}</p>
+          <a
+            href={`mailto:${HOME_ABOUT_EMAIL}`}
+            className="inline-flex min-h-11 w-fit items-center break-words rounded-lg text-nav text-foreground underline underline-offset-4 outline-hidden hover:text-primary focus-visible:ring-3 focus-visible:ring-focus-ring"
+          >
+            {HOME_ABOUT_EMAIL}
+          </a>
         </div>
 
         {image && (

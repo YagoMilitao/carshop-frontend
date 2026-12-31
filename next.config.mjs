@@ -22,6 +22,10 @@ const nextConfig = {
         destination: "/portfolio",
         permanent: true,
       },
+      // Rotas institucionais substituídas pelas seções da Home (CARSHOP-164).
+      { source: "/about", destination: "/#about", permanent: true },
+      { source: "/services", destination: "/#services", permanent: true },
+      { source: "/contact", destination: "/#contact", permanent: true },
     ];
   },
   async rewrites() {

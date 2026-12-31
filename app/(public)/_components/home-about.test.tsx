@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import type { Work, WorkImage } from '@/lib/api/works'
 import type { HomeWork } from '../_lib/select-home-works'
-import { HOME_ABOUT_CONTENT, HomeAbout, type HomeAboutContent } from './home-about'
+import { HOME_ABOUT_CONTENT, HOME_ABOUT_EMAIL, HomeAbout, type HomeAboutContent } from './home-about'
 
 function makeItem(alt = 'Interior detail'): HomeWork {
   const image: WorkImage = {
@@ -39,6 +39,12 @@ function getSection(container: HTMLElement): HTMLElement {
 }
 
 describe('HomeAbout', () => {
+  it('section#about é focável programaticamente (tabIndex=-1) para a navegação por âncoras (CARSHOP-174)', () => {
+    const { container } = render(<HomeAbout image={null} />)
+
+    expect(container.querySelector('section#about')).toHaveAttribute('tabindex', '-1')
+  })
+
   it('renderiza section#about associada ao heading via aria-labelledby', () => {
     const { container } = render(<HomeAbout image={null} />)
     const section = getSection(container)
@@ -145,7 +151,52 @@ describe('HomeAbout', () => {
 
     expect(text).not.toMatch(/\d+\+|%|years of experience/i)
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
-    expect(screen.getAllByRole('link')).toHaveLength(1)
+    // Portfolio + mailto (CARSHOP-173).
+    expect(screen.getAllByRole('link')).toHaveLength(2)
+  })
+
+  describe('link de email (CARSHOP-173)', () => {
+    it('é um <a> semântico com href mailto exato, sem query string', () => {
+      render(<HomeAbout image={null} />)
+
+      const link = screen.getByRole('link', { name: /valeriansantos@live\.com/ })
+      expect(link.tagName).toBe('A')
+      expect(link).toHaveAttribute('href', 'mailto:valeriansantos@live.com')
+      expect(link.getAttribute('href')).not.toContain('?')
+      expect(HOME_ABOUT_EMAIL).toBe('valeriansantos@live.com')
+    })
+
+    it.each([
+      ['com imagem', makeItem()],
+      ['sem imagem', null],
+    ])('%s: fica dentro de section#about e é o único link sem imagem', (_label, image) => {
+      const { container } = render(<HomeAbout image={image} />)
+      const section = getSection(container)
+      const mailto = within(section).getByRole('link', { name: /valeriansantos@live\.com/ })
+
+      expect(section.contains(mailto)).toBe(true)
+      expect(mailto.closest('ul')).toBeNull()
+      if (image) {
+        expect(within(section).getByRole('link', { name: /Work 5/ })).toHaveAttribute(
+          'href',
+          '/portfolio/work-5',
+        )
+      } else {
+        expect(within(section).getAllByRole('link')).toHaveLength(1)
+      }
+    })
+
+    it('é acessível: alvo mínimo, foco visível, sem target/rel e sem form/button', () => {
+      const { container } = render(<HomeAbout image={makeItem()} />)
+      const link = screen.getByRole('link', { name: /valeriansantos@live\.com/ })
+
+      expect(link).toHaveClass('min-h-11', 'focus-visible:ring-3', 'focus-visible:ring-focus-ring')
+      expect(link).not.toHaveAttribute('target')
+      expect(link).not.toHaveAttribute('rel')
+      expect(link).not.toHaveAttribute('aria-label')
+      expect(container.querySelector('form')).toBeNull()
+      expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    })
   })
 
   it('copy do constante corresponde literalmente à copy aprovada pelo usuário', () => {

@@ -40,7 +40,7 @@ export async function generateMetadata({
   const cover = getCoverImage(work)
 
   return {
-    title: `${work.title} — DreamUP Auto Interiors`,
+    title: work.title,
     description: work.description,
     openGraph: {
       title: `${work.title} — DreamUP Auto Interiors`,

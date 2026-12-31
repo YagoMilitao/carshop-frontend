@@ -7,6 +7,7 @@ import { selectHomeWorks } from "./_lib/select-home-works"
 import { selectHomeAboutImage } from "./_lib/select-home-about-image"
 import { getHomeReviews } from "./_lib/get-home-reviews"
 import { groupWorksByCategory } from "./_lib/group-works-by-category"
+import { HomeSectionFocus } from "@/components/layout/home-section-focus"
 import { HomeHero } from "./_components/home-hero"
 import { HomeServices } from "./_components/home-services"
 import { FeaturedWorks } from "./_components/featured-works"
@@ -78,8 +79,9 @@ export default async function HomePage() {
   // depois serviços, processo, quem somos, prova social e fechamento.
   return (
     <>
+      <HomeSectionFocus />
       <HomeHero hero={hero} featured={featured} workTarget={workTarget} />
-      {hasOurWork && <FeaturedWorks featured={featured} />}
+      <FeaturedWorks featured={featured} />
       <HomeServices categories={groupWorksByCategory(works)} />
       <HomeProcess />
       <HomeAbout image={aboutImage} />

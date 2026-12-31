@@ -27,7 +27,26 @@ export function FeaturedWorks({ featured }: Readonly<FeaturedWorksProps>) {
   const [dominant, ...supporting] = featured
 
   if (!dominant) {
-    return null
+    return (
+      <PageSection
+        spacing="editorial"
+        id={OUR_WORK_SECTION_ID}
+        tabIndex={-1}
+        aria-labelledby="our-work-heading"
+        className="outline-hidden"
+      >
+        <h2 id="our-work-heading" className="text-heading-2 text-foreground">
+          Our Work
+        </h2>
+        <Link
+          href="/portfolio"
+          className="mt-4 inline-flex min-h-11 w-fit items-center gap-2 rounded-lg text-nav text-foreground outline-hidden hover:text-primary focus-visible:ring-3 focus-visible:ring-focus-ring"
+        >
+          View all projects
+          <LuArrowRight aria-hidden="true" className="size-4 shrink-0" />
+        </Link>
+      </PageSection>
+    )
   }
 
   return (

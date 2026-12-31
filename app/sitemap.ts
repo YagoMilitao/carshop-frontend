@@ -7,10 +7,7 @@ const staticRoutes: Array<{
   changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency']
 }> = [
   { path: '/', changeFrequency: 'weekly' },
-  { path: '/about', changeFrequency: 'monthly' },
-  { path: '/services', changeFrequency: 'monthly' },
   { path: '/portfolio', changeFrequency: 'weekly' },
-  { path: '/contact', changeFrequency: 'monthly' },
 ]
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

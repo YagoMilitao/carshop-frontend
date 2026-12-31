@@ -1,5 +1,5 @@
-import Link from "next/link"
 import { navLinks } from "./nav-links"
+import { SectionAnchorLink } from "./section-anchor-link"
 import { Container } from "./container"
 import { serverEnv } from "@/lib/env/server"
 
@@ -31,12 +31,12 @@ export function Footer() {
           <ul className="flex flex-col gap-2 text-body-sm md:flex-row md:gap-6">
             {navLinks.map((link) => (
               <li key={link.href}>
-                <Link
-                  href={link.href}
+                <SectionAnchorLink
+                  sectionId={link.sectionId}
                   className="rounded-lg text-muted-foreground outline-hidden hover:text-foreground focus-visible:ring-3 focus-visible:ring-focus-ring"
                 >
                   {link.label}
-                </Link>
+                </SectionAnchorLink>
               </li>
             ))}
           </ul>
